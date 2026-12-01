@@ -34,11 +34,11 @@ We found four things the paper leaves open, which shape this project:
 The paper also does not say which of NB3's selectors learn each round; this turned out to decide whether NB3 works
 (see Results).
 
-## Results in brief
+## Results
 Full numbers, CIs and paired tests: `results/REPORT.md`; write-up: the paper in `paper/`.
 * **Reproduction:** regret is measured against an offline MLP with ρ = 0.86 (the paper's reference classifier: 93%).
   Stationary accuracies are within 1.1 points of the paper for NB2, NB3, LinUCB and CTS (Banditron +2.6),
-  same ranking. Under drift every committee variant has 36–45% lower cumulative regret than LinUCB on Covertype.
+  same ranking. Under drift every committee variant has 36-45% lower cumulative regret than LinUCB on Covertype.
 * **NB3:** the paper does not say which selectors learn each round. Updating only the played arm's EXP3 collapses to
   3.7% accuracy under drift; updating every arm's EXP3 gives 61.1% on the same 5 seeds (73.0% without drift over 10 seeds; paper 73%).
 * **H1 (MC dropout):** not supported on Covertype (NB2 regret +6%, recovery +51%).
@@ -72,7 +72,7 @@ python scripts/run_all.py --workers 4
 | Step | Command | What it does |
 |---|---|---|
 | 0 | `python scripts/prepare_data.py covtype` and `python scripts/make_reference.py covtype` | data + offline reference accuracy ρ (paper's "93% classifier") |
-| 1 | `python scripts/run.py configs/tuning.json --workers 4` then `python scripts/select_tuned.py` | tunes Banditron γ, LinUCB α, CTS v on seeds 100–101 → `configs/tuned.json`; warns if a winner is at a grid edge |
+| 1 | `python scripts/run.py configs/tuning.json --workers 4` then `python scripts/select_tuned.py` | tunes Banditron γ, LinUCB α, CTS v on seeds 100-101 → `configs/tuned.json`; warns if a winner is at a grid edge |
 | 2 | `python scripts/run.py configs/reproduction.json --workers 4` | paper Fig. 1: stationary + drift, 6 methods, **10 seeds** |
 | 3 | `python scripts/run.py configs/extensions.json --workers 4` | H1/H2 2×2 on NB2 and NB3, **10 seeds** |
 | 4 (optional) | `python scripts/run.py configs/ablations.json --workers 4` | α, dropout rate, S, propensity, clip, NB3 reading; 5 seeds |
@@ -80,7 +80,7 @@ python scripts/run_all.py --workers 4
 | 6 | `python scripts/report.py` | all tables/figures → `paper/tables`, `paper/figures`; every number + paired test → `results/REPORT.md` |
 
 Useful flags: `--dry-run` (list jobs), `--seeds 0-4` (faster first pass; rerun later with the default to fill in
-seeds 5–9), `--only nb2,nb3`, `--set T=200000 period=50000 --results results_test` (quick experiments in a separate
+seeds 5-9), `--only nb2,nb3`, `--set T=200000 period=50000 --results results_test` (quick experiments in a separate
 folder). If a results folder was produced with different settings the runner refuses to mix them: delete that folder.
 
 **Time** (from `benchmark.py` on the build machine; yours will differ): one NB run of 2.5M rounds ≈ 6 min on one core
@@ -100,7 +100,7 @@ folder). If a results folder was produced with different settings the runner ref
   shuffled per seed, random start, replayed in a loop; drift = labels shifted by one class every 500k rounds (cumulative).
 
 ## Interpretation choices and settings (switchable; documented in the paper's appendix)
-Items 1–7 fill gaps where the paper is silent; 8–9 are the settings of our extensions.
+Items 1-7 fill gaps where the paper is silent; 8-9 are the settings of our extensions.
 1. **NB3 selector feedback** (`nb3_reward`, default `all`): every arm's EXP3 is updated with the round's reward for the
    model it drew (our reading of Alg. 3's last step, "update of each EXP3 weight vectors"). Updating only the played arm's EXP3 (`y`, our first
    implementation) ends below random play, likely because it is self-reinforcing: a model that over-predicts its arm
